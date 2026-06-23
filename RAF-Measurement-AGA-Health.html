@@ -1,0 +1,430 @@
+<style>
+:root{--blue:#00365F;--blue-lt:#E8F2FA;--border:#E5E7EB;--border-dk:#D1D5DB;--bg:#F9FAFB;--text:#111827;--muted:#6B7280;--faint:#9CA3AF;--r:8px;--rlg:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;color:var(--text);background:var(--bg)}
+.shell{border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;background:white}
+.hdr{background:var(--blue);color:white;padding:16px 24px}
+.hdr-title{font-size:16px;font-weight:600}
+.hdr-sub{font-size:11px;opacity:.6;margin-top:2px}
+.body{padding:20px 24px}
+.tabs{display:flex;gap:2px;background:var(--border);border-radius:6px;padding:3px;margin-bottom:22px;width:fit-content}
+.tab{padding:7px 18px;font-size:13px;font-weight:500;border:none;border-radius:5px;cursor:pointer;background:transparent;color:var(--muted);font-family:inherit;transition:all .15s}
+.tab.active{background:white;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tab:hover:not(.active){color:var(--text);background:rgba(255,255,255,.5)}
+.panel{display:none}.panel.active{display:block}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+select{width:100%;max-width:380px;padding:9px 32px 9px 11px;font-size:14px;border:1.5px solid var(--border-dk);border-radius:var(--r);background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;color:var(--text);font-family:inherit;appearance:none;cursor:pointer}
+select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,54,95,.1)}
+.field{margin-bottom:20px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.lchip{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid transparent}
+.ldot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.rt{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--border);border-radius:var(--r);padding:11px 16px;margin-bottom:20px}
+.rt-lbl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;flex-shrink:0}
+.rt-track{flex:1;height:8px;background:var(--bg);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.rt-fill{height:8px;border-radius:20px;background:var(--blue);transition:width .25s}
+.rt-num{font-size:22px;font-weight:700;color:var(--blue);flex-shrink:0}
+.rt-max{font-size:12px;color:var(--faint);flex-shrink:0}
+.sec{margin-bottom:14px}
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--blue);color:white;border-radius:var(--r) var(--r) 0 0}
+.sec-name{font-size:13px;font-weight:600}
+.sec-pts{font-size:11px;opacity:.7;background:rgba(255,255,255,.15);padding:2px 9px;border-radius:20px}
+.sec-rows{border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);overflow:hidden}
+.crit{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);gap:14px}
+.crit:last-child{border-bottom:none}
+.crit:nth-child(even){background:var(--bg)}
+.crit-info{flex:1;min-width:0}
+.crit-name{font-size:13px;color:var(--text);line-height:1.35}
+.crit-sub{font-size:11px;color:var(--faint);margin-top:2px}
+.sbtns{display:flex;gap:5px;flex-shrink:0}
+.sbtn{width:56px;height:50px;border-radius:var(--r);border:1.5px solid var(--border-dk);background:white;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .12s}
+.sbtn:hover{border-color:#9CA3AF;background:var(--bg);transform:translateY(-1px)}
+.sbtn:active{transform:scale(.97)}
+.sn{font-size:17px;font-weight:700;color:var(--muted);line-height:1}
+.sl{font-size:9px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
+.sbtn.s0{background:#FEF2F2;border-color:#FCA5A5}.sbtn.s0 .sn{color:#991B1B}.sbtn.s0 .sl{color:#B91C1C}
+.sbtn.s1{background:#FFFBEB;border-color:#FCD34D}.sbtn.s1 .sn{color:#92400E}.sbtn.s1 .sl{color:#B45309}
+.sbtn.s3{background:#EFF6FF;border-color:#93C5FD}.sbtn.s3 .sn{color:#1E3A8A}.sbtn.s3 .sl{color:#1D4ED8}
+.sbtn.s5{background:#F0FDF4;border-color:#86EFAC}.sbtn.s5 .sn{color:#14532D}.sbtn.s5 .sl{color:#15803D}
+.warn{display:none;background:#FFFBEB;border:1px solid #FCD34D;border-radius:var(--r);padding:10px 14px;font-size:13px;color:#92400E;margin-top:14px}
+.actions{display:flex;gap:9px;align-items:center;margin-top:20px}
+.btn{padding:10px 24px;font-size:14px;font-weight:600;border:none;border-radius:var(--r);cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-p{background:var(--blue);color:white}.btn-p:hover{background:#002D4F}.btn-p:active{transform:scale(.98)}
+.btn-g{background:white;color:var(--muted);border:1.5px solid var(--border-dk)}.btn-g:hover{background:var(--bg);color:var(--text)}
+.stxt{font-size:13px;color:var(--muted)}.stxt.ok{color:#15803D;font-weight:500}.stxt.err{color:#DC2626}
+.dash-top{display:grid;grid-template-columns:200px 1fr;gap:14px;margin-bottom:14px;align-items:stretch}
+.score-hero{background:var(--blue);color:white;border-radius:var(--rlg);padding:20px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.hero-aga{font-size:12px;font-weight:600;opacity:.7;margin-bottom:6px;line-height:1.3}
+.hero-num{font-size:62px;font-weight:700;line-height:1}
+.hero-denom{font-size:20px;opacity:.4}
+.hero-tier{margin-top:10px;padding:4px 14px;border-radius:20px;font-size:13px;font-weight:600;display:inline-block}
+.hero-date{font-size:11px;opacity:.5;margin-top:8px}
+.cat-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cat-card{background:white;border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.cc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px}
+.cc-name{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.3;flex:1;padding-right:6px}
+.cc-pct{font-size:19px;font-weight:700;flex-shrink:0}
+.cc-track{height:7px;background:var(--bg);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:6px}
+.cc-fill{height:7px;border-radius:20px}
+.cc-bot{display:flex;justify-content:space-between;font-size:12px}
+.cc-score{font-weight:600;color:var(--text)}
+.cc-max{color:var(--faint)}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.chart-box{background:white;border:1px solid var(--border);border-radius:var(--rlg);padding:16px}
+.chart-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:14px}
+.tier-scale{background:white;border:1px solid var(--border);border-radius:var(--rlg);padding:16px;margin-bottom:14px}
+.ts-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.ts-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--r);margin-bottom:0;border:2px solid transparent}
+.ts-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ts-label{font-size:13px;font-weight:600;flex:1}
+.ts-range{font-size:12px}
+.det-wrap{background:white;border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;margin-bottom:14px}
+.det-toggle{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;cursor:pointer;user-select:none}
+.det-toggle-lbl{font-size:13px;font-weight:600;color:var(--text)}
+.det-toggle-icon{font-size:16px;color:var(--muted);transition:transform .2s}
+.det-inner{display:none;border-top:1px solid var(--border)}
+.det-inner.open{display:block}
+.det-sec-hdr{display:flex;justify-content:space-between;padding:9px 16px;background:var(--blue-lt);border-bottom:1px solid #BFDBFE;font-size:12px;font-weight:600;color:var(--blue)}
+.det-row{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
+.det-row:last-child{border-bottom:none}
+.det-row:nth-child(even){background:var(--bg)}
+.det-lbl{flex:1;color:var(--text)}
+.det-r{display:flex;gap:12px;align-items:center;flex-shrink:0}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+.det-pts{font-weight:600;font-size:13px}
+.saved-hdr{font-size:13px;color:var(--muted);margin-bottom:10px}
+.saved-tbl{background:white;border:1px solid var(--border);border-radius:var(--rlg);overflow:hidden;margin-bottom:16px}
+.srow{display:flex;align-items:center;padding:11px 15px;border-bottom:1px solid var(--border);gap:10px;cursor:pointer;transition:background .1s}
+.srow:last-child{border-bottom:none}
+.srow:hover{background:var(--bg)}
+.srow-name{flex:1;font-size:13px;font-weight:500}
+.srow-score{font-size:18px;font-weight:700;color:var(--blue);min-width:32px;text-align:right}
+.tbadge{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.srow-date{font-size:11px;color:var(--faint);min-width:68px;text-align:right}
+.sum-cards{display:flex;gap:10px}
+.scard{flex:1;background:white;border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.scard-lbl{font-size:11px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.scard-val{font-size:22px;font-weight:700;color:var(--blue)}
+.scard-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.nodata{text-align:center;padding:36px;color:var(--muted)}
+</style>
+
+<div class="shell">
+  <div class="hdr">
+    <div class="hdr-title">AGA Business Health Index</div>
+    <div class="hdr-sub">USGA Regional Affairs — Organization Scoring Tool &nbsp;·&nbsp; Total: 100 points</div>
+  </div>
+  <div class="body">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('form')">Score an AGA</button>
+      <button class="tab" onclick="showTab('results')">Results dashboard</button>
+      <button class="tab" onclick="showTab('saved')">All scores</button>
+    </div>
+
+    <div id="pf" class="panel active">
+      <div class="field">
+        <label for="aga-sel">AGA</label>
+        <select id="aga-sel"><option value="">— select AGA —</option></select>
+      </div>
+      <div class="legend">
+        <div class="lchip" style="background:#FEF2F2;border-color:#FCA5A5;color:#991B1B"><div class="ldot" style="background:#FCA5A5"></div>0 — Underperforming</div>
+        <div class="lchip" style="background:#FFFBEB;border-color:#FCD34D;color:#92400E"><div class="ldot" style="background:#FCD34D"></div>1 — Baseline</div>
+        <div class="lchip" style="background:#EFF6FF;border-color:#93C5FD;color:#1E3A8A"><div class="ldot" style="background:#93C5FD"></div>3 — Emerging</div>
+        <div class="lchip" style="background:#F0FDF4;border-color:#86EFAC;color:#14532D"><div class="ldot" style="background:#86EFAC"></div>5 — Leading</div>
+      </div>
+      <div class="rt">
+        <span class="rt-lbl">Running total</span>
+        <div class="rt-track"><div class="rt-fill" id="rt-fill" style="width:0%"></div></div>
+        <span class="rt-num" id="rt-num">0</span>
+        <span class="rt-max">/ 100</span>
+      </div>
+      <div id="form-body"></div>
+      <div class="warn" id="warn">Please select an AGA and rate all criteria before saving.</div>
+      <div class="actions">
+        <button class="btn btn-p" onclick="doSave()">Save &amp; view results</button>
+        <button class="btn btn-g" onclick="doClear()">Clear form</button>
+        <span class="stxt" id="sstxt"></span>
+      </div>
+    </div>
+
+    <div id="pr" class="panel">
+      <div class="field">
+        <label for="rsel">Select AGA</label>
+        <select id="rsel" onchange="renderResults()"><option value="">— choose a scored AGA —</option></select>
+      </div>
+      <div id="rbody"><div class="nodata">No saved scores yet. Score an AGA first.</div></div>
+    </div>
+
+    <div id="ps" class="panel">
+      <div id="sbody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const AGAS=["Alabama Golf Association","Arizona Golf Association","Arkansas State Golf Association","Carolinas Golf Association","Central Links Golf","Chicago District Golf Association","Colorado Golf Association","Connecticut State Golf Association","Florida State Golf Association","Georgia State Golf Association","Golf Association of Michigan","Golf Association of Philadelphia","Greater Cincinnati Golf Association","Hawaii State Golf Association","Idaho Golf Association","Indiana Golf Association","Iowa Golf Association","Kentucky Golf Association","Louisiana Golf Association","Maine Golf","Maryland State Golf Association","Mass Golf","Metropolitan Amateur Golf Association","Metropolitan Golf Association","Miami Valley Golf Association","Minnesota Golf Association","Mississippi Golf Association","Missouri Golf Association","Montana State Golf Association","Nebraska Golf Association","Nevada Golf","New Hampshire Golf Association","New Jersey State Golf Association","New York State Golf Association","North Dakota Golf Association","Northern California Golf Association","Northern Ohio Golf Association","Ohio Golf Association","Oklahoma Golf Association","Oregon Golf Association","Puerto Rico Golf Association","Rhode Island Golf Association","Rochester District Golf Association","South Dakota Golf Association","Southern California Golf Association","Sun Country Amateur Golf Association","Tennessee Golf Association","Texas Golf Association","Utah Golf Association","Vermont Golf Association","Virginia State Golf Association","WA Golf","West Virginia Golf Association","Western Pennsylvania Golf Association","Wisconsin State Golf Association"];
+
+const SECS=[
+  {name:"Organization Health",total:25,crit:[
+    {l:"Current strategic plan in place",p:5,m:1},
+    {l:"RAD involved in strategic planning / refresh",p:5,m:1},
+    {l:"Board governance documented best practices",p:5,m:1},
+    {l:"Leadership succession planning in place",p:5,m:1},
+    {l:"Engaged in joint strategy",p:5,m:1}
+  ]},
+  {name:"Financial Health",total:15,crit:[
+    {l:"Positive operating margin ($)",p:5,m:1},
+    {l:"Reserve coverage / cash health",p:5,m:1},
+    {l:"Revenue diversification",p:5,m:1}
+  ]},
+  {name:"Membership / Marketing Health",total:30,crit:[
+    {l:"Membership retention",p:10,m:2},
+    {l:"Membership growth",p:5,m:1},
+    {l:"Event participation",p:5,m:1},
+    {l:"Quality CRM technology",p:5,m:1},
+    {l:"Golfer engagement",p:5,m:1}
+  ]},
+  {name:"USGA Service Support",total:30,crit:[
+    {l:"Core Service Contract adherence",p:15,m:3},
+    {l:"Other Contract adherence",p:10,m:2},
+    {l:"Engagement in USGA non-agreement activities",p:5,m:1}
+  ]}
+];
+
+const TL={0:"Under",1:"Base",3:"Emerg",5:"Lead"};
+const MAX=100;
+let sc={};
+
+// New tiers: Leading 85-100, Stable 70-84, At Risk 55-69, Needs Intervention 0-54
+function tier(n){
+  if(n>=85)return{label:"Leading",           bg:"#F0FDF4",col:"#14532D",dot:"#22C55E"};
+  if(n>=70)return{label:"Stable",            bg:"#EFF6FF",col:"#1E3A8A",dot:"#3B82F6"};
+  if(n>=55)return{label:"At Risk",           bg:"#FFFBEB",col:"#92400E",dot:"#F59E0B"};
+  return          {label:"Needs Intervention",bg:"#FEF2F2",col:"#991B1B",dot:"#EF4444"};
+}
+function catCol(p){return p>=85?"#16A34A":p>=70?"#2563EB":p>=55?"#D97706":"#DC2626";}
+function bdg(v){const s={0:"background:#FEF2F2;color:#991B1B",1:"background:#FFFBEB;color:#92400E",3:"background:#EFF6FF;color:#1E3A8A",5:"background:#F0FDF4;color:#14532D"};return`<span class="badge" style="${s[v]||''}">${v}</span>`;}
+
+function buildForm(){
+  const sel=document.getElementById('aga-sel');
+  AGAS.forEach(a=>{const o=document.createElement('option');o.value=a;o.textContent=a;sel.appendChild(o);});
+  let h='';
+  SECS.forEach((sec,si)=>{
+    h+=`<div class="sec"><div class="sec-hdr"><span class="sec-name">${sec.name}</span><span class="sec-pts">${sec.total} points</span></div><div class="sec-rows">`;
+    sec.crit.forEach((cr,ci)=>{
+      const k=`${si}-${ci}`;
+      const mx=cr.m>1?` · ×${cr.m} multiplier`:'';
+      h+=`<div class="crit"><div class="crit-info"><div class="crit-name">${cr.l}</div><div class="crit-sub">Max ${cr.p} pts${mx}</div></div><div class="sbtns">${[0,1,3,5].map(v=>`<button class="sbtn" id="b-${k}-${v}" onclick="pick('${k}',${v})"><span class="sn">${v}</span><span class="sl">${TL[v]}</span></button>`).join('')}</div></div>`;
+    });
+    h+=`</div></div>`;
+  });
+  document.getElementById('form-body').innerHTML=h;
+}
+
+function pick(k,v){
+  sc[k]=v;
+  [0,1,3,5].forEach(x=>{const b=document.getElementById(`b-${k}-${x}`);if(b)b.className='sbtn'+(x===v?` s${v}`:'');});
+  updateRT();
+}
+function updateRT(){
+  let t=0;
+  SECS.forEach((sec,si)=>sec.crit.forEach((cr,ci)=>{const v=sc[`${si}-${ci}`];if(v!==undefined)t+=v*cr.m;}));
+  document.getElementById('rt-num').textContent=t;
+  document.getElementById('rt-fill').style.width=(t/MAX*100)+'%';
+}
+function allDone(){for(let si=0;si<SECS.length;si++)for(let ci=0;ci<SECS[si].crit.length;ci++)if(sc[`${si}-${ci}`]===undefined)return false;return true;}
+function computeFull(s){
+  let total=0;
+  const cats=SECS.map((sec,si)=>{let r=0;sec.crit.forEach((cr,ci)=>r+=(s[`${si}-${ci}`]??0)*cr.m);total+=r;return{name:sec.name,score:r,max:sec.total};});
+  return{total,cats};
+}
+function doSave(){
+  const aga=document.getElementById('aga-sel').value;
+  const w=document.getElementById('warn'),st=document.getElementById('sstxt');
+  if(!aga||!allDone()){w.style.display='block';return;}
+  w.style.display='none';
+  const{total,cats}=computeFull(sc);
+  const rec={aga,total,cats,scores:{...sc},date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+  try{
+    localStorage.setItem('aga:'+aga,JSON.stringify(rec));
+    st.textContent='Saved successfully';st.className='stxt ok';
+    setTimeout(()=>{st.textContent='';st.className='stxt';},3000);
+    refreshRSel();document.getElementById('rsel').value=aga;
+    showTab('results');renderResults();
+  }catch(e){st.textContent='Save failed: '+e.message;st.className='stxt err';}
+}
+function doClear(){
+  sc={};
+  document.getElementById('aga-sel').value='';
+  document.getElementById('warn').style.display='none';
+  document.getElementById('sstxt').textContent='';
+  document.getElementById('rt-num').textContent='0';
+  document.getElementById('rt-fill').style.width='0%';
+  SECS.forEach((sec,si)=>sec.crit.forEach((_,ci)=>[0,1,3,5].forEach(v=>{const b=document.getElementById(`b-${si}-${ci}-${v}`);if(b)b.className='sbtn';})));
+}
+function loadAll(){
+  const r=[];
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('aga:'))try{r.push(JSON.parse(localStorage.getItem(k)));}catch(e){}}
+  return r.sort((a,b)=>a.aga.localeCompare(b.aga));
+}
+function refreshRSel(){
+  const recs=loadAll();const sel=document.getElementById('rsel');const cur=sel.value;
+  sel.innerHTML='<option value="">— choose a scored AGA —</option>';
+  recs.forEach(r=>{const o=document.createElement('option');o.value=r.aga;o.textContent=r.aga;sel.appendChild(o);});
+  if(cur)sel.value=cur;
+}
+
+function buildRadar(cats){
+  const W=260,H=260,cx=130,cy=130,R=72,LR=R+26;
+  const n=cats.length;
+  const ang=i=>-Math.PI/2+(2*Math.PI*i/n);
+  const pt=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+  const rings=[1,2,3,4].map(ring=>{
+    const rpts=Array.from({length:n},(_,i)=>pt(ang(i),R*ring/4).join(',')).join(' ');
+    return`<polygon points="${rpts}" fill="none" stroke="#E5E7EB" stroke-width="1"/>`;
+  }).join('');
+  const spokes=Array.from({length:n},(_,i)=>{const[x,y]=pt(ang(i),R);return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E5E7EB" stroke-width="1"/>`;}).join('');
+  const dataPts=cats.map((c,i)=>pt(ang(i),(c.score/c.max)*R).join(',')).join(' ');
+  const dots=cats.map((c,i)=>{const[x,y]=pt(ang(i),(c.score/c.max)*R);return`<circle cx="${x}" cy="${y}" r="4" fill="#00365F"/>`;}).join('');
+  const rawLabels=[["Org","Health"],["Financial","Health"],["Membership","/ Marketing"],["USGA","Service"]];
+  const lbls=cats.map((_,i)=>{
+    const a=ang(i);
+    const[lx,ly]=pt(a,LR);
+    const anchor=lx<cx-8?'end':lx>cx+8?'start':'middle';
+    const lines=rawLabels[i];
+    return lines.map((line,li)=>`<text x="${lx}" y="${ly+(li-0.5)*14}" text-anchor="${anchor}" font-size="10" font-weight="600" fill="#6B7280" font-family="-apple-system,sans-serif">${line}</text>`).join('');
+  }).join('');
+  return`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible">${rings}${spokes}<polygon points="${dataPts}" fill="rgba(0,54,95,0.13)" stroke="#00365F" stroke-width="2"/>${dots}${lbls}</svg>`;
+}
+
+function buildBarChart(cats){
+  const W=290,barH=26,gap=12,padL=100,padR=54,padT=6,padB=6;
+  const H=padT+cats.length*(barH+gap)-gap+padB;
+  const shortNames=["Org Health","Financial","Membership","USGA Support"];
+  const bars=cats.map((c,i)=>{
+    const y=padT+i*(barH+gap);
+    const pct=c.score/c.max;
+    const bw=Math.max(2,(W-padL-padR)*pct);
+    const col=catCol(Math.round(pct*100));
+    return`
+      <text x="${padL-8}" y="${y+barH/2+4}" text-anchor="end" font-size="11" font-weight="600" fill="#6B7280" font-family="-apple-system,sans-serif">${shortNames[i]}</text>
+      <rect x="${padL}" y="${y}" width="${W-padL-padR}" height="${barH}" rx="4" fill="#F3F4F6"/>
+      <rect x="${padL}" y="${y}" width="${bw}" height="${barH}" rx="4" fill="${col}"/>
+      <text x="${padL+bw+6}" y="${y+barH/2+4}" font-size="11" font-weight="600" fill="${col}" font-family="-apple-system,sans-serif">${c.score}/${c.max}</text>`;
+  }).join('');
+  return`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bars}</svg>`;
+}
+
+function renderResults(){
+  const aga=document.getElementById('rsel').value;
+  const body=document.getElementById('rbody');
+  if(!aga){body.innerHTML='<div class="nodata">Select an AGA above to view its dashboard.</div>';return;}
+  let rec;try{rec=JSON.parse(localStorage.getItem('aga:'+aga));}catch(e){}
+  if(!rec){body.innerHTML='<div class="nodata">No score found.</div>';return;}
+  const t=tier(rec.total);
+
+  let det='';
+  rec.cats.forEach((cat,si)=>{
+    const sec=SECS[si];
+    det+=`<div class="det-sec-hdr"><span>${cat.name}</span><span>${cat.score} / ${cat.max} pts</span></div>`;
+    sec.crit.forEach((cr,ci)=>{
+      const sv=rec.scores?.[`${si}-${ci}`]??null;
+      const pts=sv!==null?sv*cr.m:0;
+      det+=`<div class="det-row"><span class="det-lbl">${cr.l}</span><div class="det-r">${sv!==null?bdg(sv):'<span style="color:var(--faint);font-size:12px">—</span>'}<span class="det-pts" style="color:${sv!==null?catCol(Math.round(sv/5*100)):'var(--faint)'}">${pts} / ${cr.p}</span></div></div>`;
+    });
+  });
+
+  const tierRows=[
+    {label:"Leading",           range:"85–100 pts",bg:"#F0FDF4",col:"#14532D",dot:"#22C55E"},
+    {label:"Stable",            range:"70–84 pts", bg:"#EFF6FF",col:"#1E3A8A",dot:"#3B82F6"},
+    {label:"At Risk",           range:"55–69 pts", bg:"#FFFBEB",col:"#92400E",dot:"#F59E0B"},
+    {label:"Needs Intervention",range:"0–54 pts",  bg:"#FEF2F2",col:"#991B1B",dot:"#EF4444"},
+  ];
+
+  body.innerHTML=`
+    <div class="dash-top">
+      <div class="score-hero">
+        <div class="hero-aga">${rec.aga}</div>
+        <div class="hero-num">${rec.total}<span class="hero-denom">/100</span></div>
+        <div class="hero-tier" style="background:${t.bg};color:${t.col}">${t.label}</div>
+        ${rec.date?`<div class="hero-date">Scored ${rec.date}</div>`:''}
+      </div>
+      <div class="cat-cards">
+        ${rec.cats.map(cat=>{
+          const p=Math.round(cat.score/cat.max*100);
+          const col=catCol(p);
+          return`<div class="cat-card">
+            <div class="cc-top"><span class="cc-name">${cat.name}</span><span class="cc-pct" style="color:${col}">${p}%</span></div>
+            <div class="cc-track"><div class="cc-fill" style="width:${p}%;background:${col}"></div></div>
+            <div class="cc-bot"><span class="cc-score">${cat.score} pts</span><span class="cc-max">of ${cat.max}</span></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-box" style="display:flex;flex-direction:column;align-items:center">
+        <div class="chart-title" style="align-self:flex-start">Category performance</div>
+        ${buildRadar(rec.cats)}
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Score by category</div>
+        ${buildBarChart(rec.cats)}
+      </div>
+    </div>
+
+    <div class="tier-scale">
+      <div class="ts-title">AGA scoring tiers</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        ${tierRows.map(tr=>{
+          const isActive=t.label===tr.label;
+          return`<div class="ts-row" style="background:${tr.bg};color:${tr.col};border-color:${isActive?tr.dot:'transparent'};opacity:${isActive?'1':'0.4'}">
+            <div class="ts-dot" style="background:${tr.dot}"></div>
+            <span class="ts-label">${tr.label}</span>
+            <span class="ts-range" style="opacity:.75">${tr.range}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="det-wrap">
+      <div class="det-toggle" onclick="toggleDet(this)">
+        <span class="det-toggle-lbl">Full criterion breakdown</span>
+        <span class="det-toggle-icon">▸</span>
+      </div>
+      <div class="det-inner" id="det-inner">${det}</div>
+    </div>`;
+}
+
+function toggleDet(el){
+  const inner=document.getElementById('det-inner');
+  const open=inner.classList.toggle('open');
+  el.querySelector('.det-toggle-icon').style.transform=open?'rotate(90deg)':'';
+}
+
+function renderSaved(){
+  const recs=loadAll();const body=document.getElementById('sbody');
+  if(!recs.length){body.innerHTML='<div class="nodata">No scores saved yet.</div>';return;}
+  const avg=Math.round(recs.reduce((a,r)=>a+r.total,0)/recs.length);
+  const top=recs.reduce((a,r)=>r.total>a.total?r:a,recs[0]);
+  const low=recs.reduce((a,r)=>r.total<a.total?r:a,recs[0]);
+  const rows=recs.map(r=>{const t=tier(r.total);return`<div class="srow" onclick="jump('${r.aga.replace(/'/g,"\\'")}')"><span class="srow-name">${r.aga}</span><span class="tbadge" style="background:${t.bg};color:${t.col}">${t.label}</span><span class="srow-score">${r.total}</span>${r.date?`<span class="srow-date">${r.date}</span>`:''}</div>`;}).join('');
+  body.innerHTML=`<p class="saved-hdr">${recs.length} AGA${recs.length!==1?'s':''} scored — click any row to view dashboard</p>
+    <div class="saved-tbl">${rows}</div>
+    ${recs.length>1?`<div class="sum-cards">
+      <div class="scard"><div class="scard-lbl">Average</div><div class="scard-val">${avg}</div><div class="scard-sub">out of 100 · ${recs.length} AGAs</div></div>
+      <div class="scard"><div class="scard-lbl">Highest scored</div><div class="scard-val" style="font-size:15px;line-height:1.3">${top.aga}</div><div class="scard-sub">${top.total} pts · ${tier(top.total).label}</div></div>
+      <div class="scard"><div class="scard-lbl">Needs attention</div><div class="scard-val" style="font-size:15px;line-height:1.3;color:#DC2626">${low.aga}</div><div class="scard-sub">${low.total} pts · ${tier(low.total).label}</div></div>
+    </div>`:''}`;
+}
+function jump(aga){refreshRSel();document.getElementById('rsel').value=aga;showTab('results');renderResults();}
+function showTab(name){
+  ['form','results','saved'].forEach((n,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',n===name);
+    document.getElementById('p'+n[0]).classList.toggle('active',n===name);
+  });
+  if(name==='results')refreshRSel();
+  if(name==='saved')renderSaved();
+}
+buildForm();refreshRSel();
+</script>
